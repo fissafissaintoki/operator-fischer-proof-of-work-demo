@@ -89,6 +89,7 @@ SEO_ROUTES = {
     "/datenschutz": "pages/datenschutz.html",
     "/glowglove-testlab": "pages/glowglove-testlab.html",
     "/virtual-warehouse": "pages/virtual-warehouse.html",
+    "/arc2-cognitive-lab": "pages/arc2-cognitive-lab.html",
 }
 
 # Statische Assets, ausschliesslich ueber Allowlist. Kein freier File-Server,
