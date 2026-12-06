@@ -1,0 +1,271 @@
+{
+  "schema": "kyron.arc.development_smoke.v1",
+  "date": "2026-12-06",
+  "commit_under_test": "e4f593686069e10a3116632c9ba22992af604bf2",
+  "scope": "Direct JS engine and scorer executed from GitHub source in tool isolate, not Node CLI or Mac. Official training prefixes only. No official evaluation, no LLM benchmark. The smoke scorer uses an equal synthetic binding for each pair; full cryptographic artifact binding is a separate CLI feature.",
+  "regression": [
+    "Regression assertions PASS: 19"
+  ],
+  "sources": {
+    "arc1": {
+      "repo": "fchollet/ARC-AGI",
+      "commit": "399030444e0ab0cc8b4e199870fb20b863846f34",
+      "license": "Apache-2.0",
+      "training": 400,
+      "evaluation": 400
+    },
+    "arc2": {
+      "repo": "arcprize/ARC-AGI-2",
+      "commit": "f3283f727488ad98fe575ea6a5ac981e4a188e49",
+      "license": "Apache-2.0",
+      "training": 1000,
+      "evaluation": 120
+    }
+  },
+  "results": [
+    {
+      "dataset": "arc1",
+      "commit": "399030444e0ab0cc8b4e199870fb20b863846f34",
+      "split": "training",
+      "selection": "first 4 sorted task IDs",
+      "mode": "baseline",
+      "tasks": 4,
+      "test_grids": 4,
+      "correct_grids": 0,
+      "first_correct_grids": 0,
+      "all_correct_tasks": 0,
+      "abstained_grids": 4,
+      "programs_tried": 24,
+      "elapsed_ms": 1,
+      "api_calls": 0,
+      "api_cost_usd": 0,
+      "rows": [
+        {
+          "id": "007bbfb7",
+          "blob_sha": "433f607a7e5a42e879811473e500af00eb69c454",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "00d62c1b",
+          "blob_sha": "1658b5b7b1d04f1d7863229ee40a4a3a8de07e85",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "017c7c7b",
+          "blob_sha": "58e74c882e33e3a339f1ba5d98f93690d58a4aae",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "025d127b",
+          "blob_sha": "dd97ef8dd04a649593a724731204c8853aa4e9bc",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        }
+      ]
+    },
+    {
+      "dataset": "arc1",
+      "commit": "399030444e0ab0cc8b4e199870fb20b863846f34",
+      "split": "training",
+      "selection": "first 4 sorted task IDs",
+      "mode": "composed",
+      "tasks": 4,
+      "test_grids": 4,
+      "correct_grids": 0,
+      "first_correct_grids": 0,
+      "all_correct_tasks": 0,
+      "abstained_grids": 4,
+      "programs_tried": 1524,
+      "elapsed_ms": 46,
+      "api_calls": 0,
+      "api_cost_usd": 0,
+      "rows": [
+        {
+          "id": "007bbfb7",
+          "blob_sha": "433f607a7e5a42e879811473e500af00eb69c454",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "00d62c1b",
+          "blob_sha": "1658b5b7b1d04f1d7863229ee40a4a3a8de07e85",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "017c7c7b",
+          "blob_sha": "58e74c882e33e3a339f1ba5d98f93690d58a4aae",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "025d127b",
+          "blob_sha": "dd97ef8dd04a649593a724731204c8853aa4e9bc",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        }
+      ]
+    },
+    {
+      "dataset": "arc2",
+      "commit": "f3283f727488ad98fe575ea6a5ac981e4a188e49",
+      "split": "training",
+      "selection": "first 8 sorted task IDs",
+      "mode": "baseline",
+      "tasks": 8,
+      "test_grids": 8,
+      "correct_grids": 0,
+      "first_correct_grids": 0,
+      "all_correct_tasks": 0,
+      "abstained_grids": 8,
+      "programs_tried": 48,
+      "elapsed_ms": 3,
+      "api_calls": 0,
+      "api_cost_usd": 0,
+      "rows": [
+        {
+          "id": "00576224",
+          "blob_sha": "decb19e8c4fd902945bf3b3a1d432fac79f4c30e",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "007bbfb7",
+          "blob_sha": "194d6e53b44a972b678ab7511fbe3bafbcac654a",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "009d5c81",
+          "blob_sha": "049872096396a564ecca72befef743d9f884ee3c",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "00d62c1b",
+          "blob_sha": "755d43834b4f223ead61ea6fd043f2f8ad045b9d",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "00dbd492",
+          "blob_sha": "9b1579dda9c6fe9d138c06a823334465c29e01bc",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "017c7c7b",
+          "blob_sha": "2f4469a6f8d00f708838e612a268f4e337e1949f",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "025d127b",
+          "blob_sha": "b80185a57395096af61b39fffa6643a384058467",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "03560426",
+          "blob_sha": "6db172e0f664fa9a6f89a9ab7bc26f16a28d656e",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        }
+      ]
+    },
+    {
+      "dataset": "arc2",
+      "commit": "f3283f727488ad98fe575ea6a5ac981e4a188e49",
+      "split": "training",
+      "selection": "first 8 sorted task IDs",
+      "mode": "composed",
+      "tasks": 8,
+      "test_grids": 8,
+      "correct_grids": 0,
+      "first_correct_grids": 0,
+      "all_correct_tasks": 0,
+      "abstained_grids": 8,
+      "programs_tried": 3048,
+      "elapsed_ms": 125,
+      "api_calls": 0,
+      "api_cost_usd": 0,
+      "rows": [
+        {
+          "id": "00576224",
+          "blob_sha": "decb19e8c4fd902945bf3b3a1d432fac79f4c30e",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "007bbfb7",
+          "blob_sha": "194d6e53b44a972b678ab7511fbe3bafbcac654a",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "009d5c81",
+          "blob_sha": "049872096396a564ecca72befef743d9f884ee3c",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "00d62c1b",
+          "blob_sha": "755d43834b4f223ead61ea6fd043f2f8ad045b9d",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "00dbd492",
+          "blob_sha": "9b1579dda9c6fe9d138c06a823334465c29e01bc",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "017c7c7b",
+          "blob_sha": "2f4469a6f8d00f708838e612a268f4e337e1949f",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "025d127b",
+          "blob_sha": "b80185a57395096af61b39fffa6643a384058467",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        },
+        {
+          "id": "03560426",
+          "blob_sha": "6db172e0f664fa9a6f89a9ab7bc26f16a28d656e",
+          "correct_grids": 0,
+          "first_correct_grids": 0,
+          "test_grids": 1
+        }
+      ]
+    }
+  ]
+}
