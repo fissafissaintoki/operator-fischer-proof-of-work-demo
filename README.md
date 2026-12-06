@@ -362,3 +362,8 @@ Siehe:
 - Keine geschaeftliche Belastbarkeit der erzeugten Artefakte ohne Fachpruefung.
 - Kein autonomes Agentensystem.
 - Kein Replacement fuer menschliche Entscheidung.
+
+
+### Cognitive Research Engine (local candidate)
+
+Standalone ARC-AGI-1/2 lab and reproducible offline CLI benchmark: [research workflow and evidence limits](docs/COGNITIVE-RESEARCH-ENGINE.md). No official evaluation score, live-model comparison or deployment claim.
