@@ -61,6 +61,12 @@ class ResponseFraming(unittest.TestCase):
         self.assertEqual(int(headers["Content-Length"]), len(body))
         self.assertGreater(len(body), len(body.decode("utf-8")))
 
+    def test_arc2_cognitive_lab_route_serves_html(self):
+        status, _headers, body = self.request("GET", "/arc2-cognitive-lab")
+
+        self.assertEqual(status, 200)
+        self.assertIn(b"<title>ARC2 Cognitive Lab", body)
+
 
 if __name__ == "__main__":
     unittest.main()

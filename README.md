@@ -51,7 +51,7 @@ Ausgaben:
 - **HTML-Dossier** (High-End-Layout, Browser-Preview unter `/dossier-preview`)
 - **Virtual Warehouse Playground** (spielbare HTML-Demo unter `pages/virtual-warehouse.html`)
 - **GlowGlove Virtual Test Lab** (Wearable-Picking-Demo unter `pages/glowglove-testlab.html`)
-- **ARC2 Cognitive Lab** (lokales JSON-/Grid-Labor unter `pages/arc2-cognitive-lab.html`)
+- **ARC2 Cognitive Lab** (lokales JSON-/Grid-Labor; lokal über `http://localhost:8787/arc2-cognitive-lab`)
 
 ---
 
@@ -311,8 +311,9 @@ Siehe:
   spielbare Virtual-Warehouse-Demo fuer Prozesslogik, Lagerstatus, Governance und Decision Gates.
 - `pages/glowglove-testlab.html` —
   spielbare Wearable-Picking-Demo fuer GlowGlove-Logik, LED-Feedback, Pickbestaetigung und Trainingsdaten.
-- `pages/arc2-cognitive-lab.html` —
-  lokales ARC2-/Grid-Labor fuer JSON-Tasks, Visualisierung, Hypothesen und Primitive Checks.
+- [`pages/arc2-cognitive-lab.html`](pages/arc2-cognitive-lab.html) —
+  lokales ARC2-/Grid-Labor fuer JSON-Tasks, Visualisierung, Hypothesen und Primitive Checks;
+  lokaler Einstieg: `http://localhost:8787/arc2-cognitive-lab`.
 
 ---
 
