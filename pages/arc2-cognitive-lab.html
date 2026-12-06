@@ -40,13 +40,15 @@
   <section class="panel">
     <div class="panel-head"><div class="title">Aufgabe laden</div><div class="note">JSON lokal einfuegen oder Demo nutzen</div></div>
     <div class="input-area">
-      <textarea id="jsonInput" spellcheck="false"></textarea>
-      <div class="buttons">
-        <button onclick="loadDemo()">Demo laden<small>ARC-artiges Beispiel</small></button>
-        <button onclick="parseTask()">JSON analysieren<small>Train/Test rendern</small></button>
-        <button onclick="clearAll()">Reset<small>Workspace leeren</small></button>
-        <button class="wide" onclick="runPrimitiveSweep()">Primitive Sweep starten<small>Identity, Rotate, Flip, Crop, Palette, Size und Symmetrie pruefen</small></button>
-      </div>
+      <label for="jsonFile">Lokale ARC-JSON-Datei (max. 2 MiB)</label>
+        <input id="jsonFile" type="file" accept=".json,application/json">
+        <label for="taskSelect">Aufgabe</label><select id="taskSelect" style="max-width:100%"></select>
+        <textarea id="jsonInput" spellcheck="false"></textarea>
+        <div class="buttons">
+          <button id="demoBtn">Demo laden</button><button id="parseBtn">JSON analysieren</button><button id="resetBtn">Reset</button>
+          <button id="sweepBtn" class="wide">Ranked Primitive Sweep<small>Einzeloperationen, 2-Schritt-Kompositionen und Farbregeln</small></button>
+          <button id="copyBtn" class="wide">Hypothesen als Markdown kopieren</button>
+        </div><textarea id="exportText" readonly placeholder="Hypothesenexport" style="min-height:90px"></textarea>
     </div>
     <div class="status">
       <div class="metric"><div class="metric-label">Train</div><div class="metric-value blue" id="mTrain">0</div></div>
@@ -65,27 +67,124 @@
   </section>
 </main>
 <script>
-const colors=['#111111','#0074D9','#FF4136','#2ECC40','#FFDC00','#AAAAAA','#F012BE','#FF851B','#7FDBFF','#870C25'];
-let task=null,hypotheses=[];
-const logEl=document.getElementById('log');
-function log(t){logEl.textContent += '\n'+new Date().toLocaleTimeString('de-DE')+' · '+t;logEl.scrollTop=logEl.scrollHeight}
-function loadDemo(){document.getElementById('jsonInput').value=JSON.stringify({train:[{input:[[0,0,0,0,0],[0,2,2,0,0],[0,2,0,0,0],[0,0,0,0,0]],output:[[2,2],[2,0]]},{input:[[0,0,0,0],[0,3,3,0],[0,3,0,0],[0,0,0,0]],output:[[3,3],[3,0]]}],test:[{input:[[0,0,0,0,0,0],[0,4,4,0,0,0],[0,4,0,0,0,0],[0,0,0,0,0,0]]}]},null,2);log('Demo-Aufgabe geladen: Crop non-zero object.');parseTask()}
-function clearAll(){task=null;hypotheses=[];document.getElementById('jsonInput').value='';document.getElementById('workspace').innerHTML='';document.getElementById('analysis').innerHTML='';setMetrics(0,0,0,'READY');logEl.textContent='READY\nWorkspace geleert.'}
-function parseTask(){try{task=JSON.parse(document.getElementById('jsonInput').value);if(!task.train||!Array.isArray(task.train))throw new Error('train[] fehlt');if(!task.test||!Array.isArray(task.test))task.test=[];renderTask();hypotheses=[];basicAnalyze();setMetrics(task.train.length,task.test.length,hypotheses.length,'REVIEW');log('JSON geparst und gerendert.');}catch(e){setMetrics(0,0,0,'BLOCK');log('BLOCK · JSON Fehler: '+e.message)}}
-function setMetrics(a,b,c,g){document.getElementById('mTrain').textContent=a;document.getElementById('mTest').textContent=b;document.getElementById('mHypo').textContent=c;document.getElementById('mGate').textContent=g}
-function gridHtml(grid){const rows=grid.length, cols=grid[0]?.length||0;let h=`<div class="grid" style="grid-template-columns:repeat(${cols},var(--cell))">`;for(const r of grid){for(const v of r){h+=`<div class="cell" title="${v}" style="background:${colors[v]||'#ffffff'}"></div>`}}return h+'</div>'}
-function dims(g){return (g?.length||0)+'x'+(g?.[0]?.length||0)}
-function palette(g){return [...new Set(g.flat())].sort((a,b)=>a-b)}
-function renderTask(){const w=document.getElementById('workspace');w.innerHTML='';task.train.forEach((ex,i)=>{w.insertAdjacentHTML('beforeend',`<div class="case"><div class="case-head"><div class="case-title">Train ${i+1}</div><div class="note">${dims(ex.input)} -> ${dims(ex.output)}</div></div><div class="case-body"><div class="gridblock"><div class="grid-title">Input</div>${gridHtml(ex.input)}</div><div class="gridblock"><div class="grid-title">Output</div>${gridHtml(ex.output)}</div></div></div>`)});task.test.forEach((ex,i)=>{w.insertAdjacentHTML('beforeend',`<div class="case"><div class="case-head"><div class="case-title">Test ${i+1}</div><div class="note">${dims(ex.input)}</div></div><div class="case-body"><div class="gridblock"><div class="grid-title">Input</div>${gridHtml(ex.input)}</div><div class="gridblock" id="candidate-${i}"><div class="grid-title">Candidate</div><div class="note">Primitive Sweep starten.</div></div></div></div>`)})}
-function addHypo(kind,text,score='REVIEW'){hypotheses.push({kind,text,score});renderHypotheses()}
-function renderHypotheses(){const a=document.getElementById('analysis');a.innerHTML='<div class="title">Hypothesen / Pattern Notes</div>';for(const h of hypotheses){const cls=h.score==='RELEASE'?'release':h.score==='BLOCK'?'block':'review';a.insertAdjacentHTML('beforeend',`<div class="hypo"><h3><span class="tag ${cls}">${h.score}</span>${h.kind}</h3><p>${h.text}</p></div>`)}setMetrics(task?.train?.length||0,task?.test?.length||0,hypotheses.length,hypotheses.some(x=>x.score==='RELEASE')?'RELEASE':'REVIEW')}
-function basicAnalyze(){const sameSize=task.train.every(e=>dims(e.input)===dims(e.output));addHypo('Dimensionen',sameSize?'Input und Output haben gleiche Groesse. Operation koennte Recolor, Mirror, Fill oder Verschiebung sein.':'Input und Output haben andere Groesse. Operation koennte Crop, Extract, Scale oder Objektisolierung sein.');const pal=task.train.map(e=>({in:palette(e.input),out:palette(e.output)}));const noZeroOut=pal.every(p=>!p.out.includes(0) || p.out.length<=p.in.length);addHypo('Palette',noZeroOut?'Output-Palette ist kompakt. Moeglich: Objekt extrahieren oder Hintergrund entfernen.':'Palette veraendert sich deutlich. Moeglich: Recoloring oder neue Markerfarbe.');const crops=task.train.every(e=>JSON.stringify(cropNonZero(e.input))===JSON.stringify(e.output));if(crops)addHypo('Crop Non-Zero Object','Alle Trainingsoutputs entsprechen dem kleinsten Rahmen um Nicht-Null-Zellen. Kandidat: Crop object bounding box.','RELEASE')}
-function cropNonZero(g){let minR=Infinity,minC=Infinity,maxR=-1,maxC=-1;for(let r=0;r<g.length;r++)for(let c=0;c<g[r].length;c++)if(g[r][c]!==0){minR=Math.min(minR,r);minC=Math.min(minC,c);maxR=Math.max(maxR,r);maxC=Math.max(maxC,c)}if(maxR<0)return [[0]];return g.slice(minR,maxR+1).map(row=>row.slice(minC,maxC+1))}
-function rotate90(g){return g[0].map((_,c)=>g.map(r=>r[c]).reverse())}function rotate180(g){return rotate90(rotate90(g))}function flipH(g){return g.map(r=>[...r].reverse())}function flipV(g){return [...g].reverse()}
-function eq(a,b){return JSON.stringify(a)===JSON.stringify(b)}
-function runPrimitiveSweep(){if(!task){log('BLOCK · Keine Aufgabe geladen.');return}let ops=[['Identity',x=>x],['Rotate90',rotate90],['Rotate180',rotate180],['FlipH',flipH],['FlipV',flipV],['CropNonZero',cropNonZero]];for(const [name,fn] of ops){try{if(task.train.every(e=>eq(fn(e.input),e.output))){addHypo('Primitive Match: '+name,'Diese Operation passt auf alle Trainingsbeispiele. Test-Kandidat wurde erzeugt.','RELEASE');task.test.forEach((ex,i)=>{const cand=fn(ex.input);document.getElementById('candidate-'+i).innerHTML='<div class="grid-title">Candidate · '+name+'</div>'+gridHtml(cand)});log('RELEASE · Primitive Match gefunden: '+name);return}}catch(e){}}
-addHypo('Kein Primitive-Match','Keine einfache Standardoperation passt auf alle Trainingsbeispiele. Naechster Schritt: Objektsegmentierung, Regelkomposition oder relationales Muster pruefen.','REVIEW');log('REVIEW · Kein einfacher Primitive-Match.');}
-loadDemo();
+function engine(){
+  "use strict";
+  const version="0.1.0", equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  function grid(g){
+    if(!Array.isArray(g)||g.length<1||g.length>30||!Array.isArray(g[0])||g[0].length<1||g[0].length>30)throw Error("Invalid grid dimensions");
+    return g.map(r=>{if(!Array.isArray(r)||r.length!==g[0].length||r.some(v=>!Number.isInteger(v)||v<0||v>9))throw Error("Invalid grid cell or shape");return r.slice()});
+  }
+  function task(x,labels=false){
+    if(!x||!Array.isArray(x.train)||x.train.length<1||x.train.length>10||!Array.isArray(x.test)||x.test.length<1||x.test.length>3)throw Error("Invalid example count");
+    return {train:x.train.map(e=>({input:grid(e.input),output:grid(e.output)})),test:x.test.map(e=>{if(Object.hasOwn(e,"output"))grid(e.output);else if(labels)throw Error("Missing test answer");return {input:grid(e.input)}})};
+  }
+  function bundle(x){
+    if(x&&Object.hasOwn(x,"train"))return [["task",task(x)]];
+    if(!x||typeof x!=="object"||Array.isArray(x))throw Error("Expected task or task map");
+    const keys=Object.keys(x).sort();
+    if(!keys.length||keys.length>1000||keys.some(k=>!(/^[a-zA-Z0-9_.-]{1,100}$/).test(k)||["__proto__","constructor","prototype"].includes(k)))throw Error("Invalid task map");
+    return keys.map(k=>[k,task(x[k])]);
+  }
+  const transpose=g=>g[0].map((_,c)=>g.map(r=>r[c]));
+  const rot=g=>transpose(g).map(r=>r.reverse());
+  function crop(g,p){
+    let r0=g.length,c0=g[0].length,r1=-1,c1=-1;
+    g.forEach((row,r)=>row.forEach((v,c)=>{if(p(v)){r0=Math.min(r0,r);c0=Math.min(c0,c);r1=Math.max(r1,r);c1=Math.max(c1,c)}}));
+    return r1<0?null:g.slice(r0,r1+1).map(r=>r.slice(c0,c1+1));
+  }
+  function components(g){
+    const seen=new Set(),out=[];
+    for(let r=0;r<g.length;r++)for(let c=0;c<g[0].length;c++){
+      const v=g[r][c],key=r*g[0].length+c;if(!v||seen.has(key))continue;
+      const todo=[[r,c]],cells=[];seen.add(key);
+      while(todo.length){const [y,x]=todo.pop();cells.push([y,x]);for(const [dy,dx] of [[1,0],[-1,0],[0,1],[0,-1]]){const ny=y+dy,nx=x+dx,k=ny*g[0].length+nx;if(ny>=0&&ny<g.length&&nx>=0&&nx<g[0].length&&g[ny][nx]===v&&!seen.has(k)){seen.add(k);todo.push([ny,nx])}}}
+      out.push({color:v,cells});
+    }return out;
+  }
+  function largest(g){
+    const cs=components(g).sort((a,b)=>b.cells.length-a.cells.length);
+    if(!cs.length||(cs.length>1&&cs[0].cells.length===cs[1].cells.length))return null;
+    const o=cs[0],rs=o.cells.map(p=>p[0]),xs=o.cells.map(p=>p[1]),r=Math.min(...rs),c=Math.min(...xs);
+    const a=Array.from({length:Math.max(...rs)-r+1},()=>Array(Math.max(...xs)-c+1).fill(0));
+    o.cells.forEach(([y,x])=>a[y-r][x-c]=o.color);return a;
+  }
+  function bg(g){
+    const counts=Array(10).fill(0);
+    g.forEach((row,r)=>row.forEach((v,c)=>{if(r===0||c===0||r===g.length-1||c===row.length-1)counts[v]++}));
+    const max=Math.max(...counts);return counts.filter(v=>v===max).length===1?counts.indexOf(max):null;
+  }
+  const ops=[["identity",g=>g],["rotate90",rot],["rotate180",g=>rot(rot(g))],["flipH",g=>g.map(r=>r.slice().reverse())],["flipV",g=>g.slice().reverse()],["cropNonZero",g=>crop(g,v=>v!==0)||[[0]]],["rotate270",g=>rot(rot(rot(g)))],["transpose",transpose],["largest4Component",largest],["cropBackground",g=>{const b=bg(g);return b===null?null:crop(g,v=>v!==b)}],...Array.from({length:10},(_,i)=>["bboxColor"+i,g=>crop(g,v=>v===i)])];
+  function apply(g,p){for(const i of p){if(!g)return null;g=ops[i][1](g)}return g}
+  function palette(xs,ys){
+    const m=new Map();for(let i=0;i<xs.length;i++){const a=xs[i],b=ys[i];if(!a||a.length!==b.length||a[0].length!==b[0].length)return null;for(let r=0;r<a.length;r++)for(let c=0;c<a[0].length;c++){const x=a[r][c],y=b[r][c];if(m.has(x)&&m.get(x)!==y)return null;m.set(x,y)}}return m;
+  }
+  function solve(raw,mode="composed"){
+    if(!["baseline","composed"].includes(mode))throw Error("Unknown mode");
+    const t=task(raw),programs=ops.slice(0,mode==="baseline"?6:ops.length).map((_,i)=>[i]);
+    if(mode==="composed")for(let i=1;i<ops.length;i++)for(let j=1;j<ops.length;j++)programs.push([i,j]);
+    const ys=t.train.map(e=>e.output),matches=[];
+    for(const p of programs){
+      const xs=t.train.map(e=>apply(e.input,p));if(xs.some(g=>!g))continue;
+      const name=p.map(i=>ops[i][0]).join(" -> "),cost=p.filter(i=>i!==0).length;
+      if(xs.every((g,i)=>equal(g,ys[i])))matches.push({p,name,cost,m:null});
+      if(mode==="composed"&&p.length===1){const m=palette(xs,ys);if(m&&[...m].some(([a,b])=>a!==b))matches.push({p,name:name+" -> recolor "+JSON.stringify([...m]),cost:cost+1,m})}
+    }
+    matches.sort((a,b)=>a.cost-b.cost||(a.name<b.name?-1:a.name>b.name?1:0));
+    const seen=new Set(),candidates=[];
+    for(const h of matches){
+      const grids=t.test.map(e=>{const g=apply(e.input,h.p);return g&&h.m?g.map(r=>r.map(v=>h.m.has(v)?h.m.get(v):v)):g});
+      if(grids.some(g=>!g))continue;const k=JSON.stringify(grids);if(seen.has(k))continue;seen.add(k);candidates.push({rule:h.name,complexity:h.cost,grids});
+      if(candidates.length===(mode==="baseline"?1:2))break;
+    }
+    return {version,mode,programsTried:programs.length,trainingMatches:matches.length,candidates,status:candidates.length?"TRAIN_FIT_NOT_VERIFIED":"ABSTAIN",notes:t.train.map(e=>({objectCount4:components(e.input).length,borderBackground:bg(e.input)}))};
+  }
+  return {version,grid,task,bundle,solve};
+}
+function browserMain(){
+  "use strict";
+  const E=engine(),$=id=>document.getElementById(id);
+  const colors=['#111111','#0074D9','#FF4136','#2ECC40','#FFDC00','#AAAAAA','#F012BE','#FF851B','#7FDBFF','#870C25'];
+  const MAX=2097152;
+  let tasks=[],current=null,latest=null,fileEpoch=0;
+  function elem(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e}
+  function log(s){const el=$("log");el.textContent=(el.textContent+"\n"+new Date().toLocaleTimeString()+" · "+s).slice(-16000)}
+  function metrics(gate="READY"){ $("mTrain").textContent=current?.train.length||0;$("mTest").textContent=current?.test.length||0;$("mHypo").textContent=latest?.trainingMatches||0;$("mGate").textContent=gate}
+  function clear(){tasks=[];current=null;latest=null;$("taskSelect").replaceChildren();$("workspace").replaceChildren();$("analysis").replaceChildren();$("exportText").value=""}
+  function block(err){clear();metrics("BLOCK");log("BLOCK · "+String(err.message).slice(0,240))}
+  function showGrid(parent,label,g){
+    const b=elem("div","gridblock");b.append(elem("div","grid-title",label));const box=elem("div","grid");
+    box.style.gridTemplateColumns="repeat("+g[0].length+",var(--cell))";
+    for(const row of g)for(const v of row){const cell=elem("div","cell");cell.style.background=colors[v];cell.title=String(v);box.append(cell)}
+    b.append(box);parent.append(b)
+  }
+  function card(label){const c=elem("div","case"),h=elem("div","case-head",label),b=elem("div","case-body");c.append(h,b);$("workspace").append(c);return b}
+  function render(){
+    $("workspace").replaceChildren();$("analysis").replaceChildren();if(!current)return;
+    for(const [i,e] of current.train.entries()){const b=card("Train "+(i+1));showGrid(b,"Input",e.input);showGrid(b,"Output",e.output)}
+    for(const [i,e] of current.test.entries()){const b=card("Test "+(i+1));showGrid(b,"Input (blind)",e.input);for(const [j,c] of (latest?.candidates||[]).entries())showGrid(b,"Attempt "+(j+1)+" · "+c.rule,c.grids[i])}
+    if(!latest)return;
+    const a=$("analysis");
+    a.append(elem("div","title",latest.status));
+    a.append(elem("div","hypo","Geprüfte Programme: "+latest.programsTried+" · Trainingsmatches: "+latest.trainingMatches));
+    for(const c of latest.candidates)a.append(elem("div","hypo",c.rule+" | Komplexität "+c.complexity));
+    for(const [i,n] of latest.notes.entries())a.append(elem("div","hypo","Train "+(i+1)+": "+JSON.stringify(n)));
+    $("exportText").value="# ARC Cognitive Research\n\nStatus: "+latest.status+"\n\nProgramme: "+latest.programsTried+"\n\n"+latest.candidates.map(c=>"- "+c.rule+"\n  "+JSON.stringify(c.grids)).join("\n")+"\n\nKeine unabhängige Testvalidierung im Browser.";
+  }
+  function choose(){current=tasks[Number($("taskSelect").value)]?.[1]||null;latest=null;$("exportText").value="";render();metrics(current?"REVIEW":"READY")}
+  function parse(){
+    try{const raw=$("jsonInput").value;if(new TextEncoder().encode(raw).length>MAX)throw Error("JSON exceeds 2 MiB");tasks=E.bundle(JSON.parse(raw));$("taskSelect").replaceChildren();for(const [i,[id]] of tasks.entries()){const o=elem("option","",id);o.value=String(i);$("taskSelect").append(o)}$("taskSelect").value="0";choose();log(tasks.length+" Aufgabe(n) geladen; Testlösungen nicht an Solver übergeben.")}catch(e){block(e)}
+  }
+  function demo(){fileEpoch++;$("jsonInput").value=JSON.stringify({train:[{input:[[0,0,0],[0,2,2],[0,2,0]],output:[[2,2],[2,0]]},{input:[[0,0,0],[0,3,3],[0,3,0]],output:[[3,3],[3,0]]}],test:[{input:[[0,0,0,0],[0,4,4,0],[0,4,0,0]]}]},null,2);parse()}
+  $("demoBtn").addEventListener("click",demo);
+  $("parseBtn").addEventListener("click",()=>{fileEpoch++;parse()});
+  $("resetBtn").addEventListener("click",()=>{fileEpoch++;$("jsonInput").value="";$("jsonFile").value="";clear();$("log").textContent="READY";metrics()});
+  $("taskSelect").addEventListener("change",choose);
+  $("jsonFile").addEventListener("change",async()=>{const epoch=++fileEpoch;try{const f=$("jsonFile").files[0];if(!f)return;if(f.size>MAX)throw Error("Datei exceeds 2 MiB");const value=await f.text();if(epoch!==fileEpoch)return;$("jsonInput").value=value;parse()}catch(e){if(epoch===fileEpoch)block(e)}});
+  $("sweepBtn").addEventListener("click",()=>{if(!current){log("BLOCK · Keine gültige Aufgabe.");return}try{latest=E.solve(current);render();metrics(latest.status==="ABSTAIN"?"REVIEW":"TRAIN FIT");log(latest.status)}catch(e){block(e)}});
+  $("copyBtn").addEventListener("click",async()=>{const t=$("exportText");t.focus();t.select();try{await navigator.clipboard.writeText(t.value);log("Markdown kopiert.")}catch{log("Markdown markiert; manuell kopieren.")}});
+  demo();
+}
+browserMain();
 </script>
 </body>
 </html>
