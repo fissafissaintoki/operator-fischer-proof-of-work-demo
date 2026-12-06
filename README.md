@@ -303,13 +303,13 @@ inhaltliche Verbesserungen automatisch in beiden Pfaden wirken.
 
 Siehe:
 
-- `docs/PHILLIP-ARTEFAKT-LOGIC-INTEGRATION.md` —
+- [`docs/PHILLIP-ARTEFAKT-LOGIC-INTEGRATION.md`](docs/PHILLIP-ARTEFAKT-LOGIC-INTEGRATION.md) —
   Schichtenmodell und Agentenlogik.
-- `docs/PDF-HTML-CSS-DOSSIER-TEMPLATE-BRIEF.md` —
+- [`docs/PDF-HTML-CSS-DOSSIER-TEMPLATE-BRIEF.md`](docs/PDF-HTML-CSS-DOSSIER-TEMPLATE-BRIEF.md) —
   Beziehung zwischen PDF- und HTML-Pfad.
-- `pages/virtual-warehouse.html` —
+- [`pages/virtual-warehouse.html`](pages/virtual-warehouse.html) —
   spielbare Virtual-Warehouse-Demo fuer Prozesslogik, Lagerstatus, Governance und Decision Gates.
-- `pages/glowglove-testlab.html` —
+- [`pages/glowglove-testlab.html`](pages/glowglove-testlab.html) —
   spielbare Wearable-Picking-Demo fuer GlowGlove-Logik, LED-Feedback, Pickbestaetigung und Trainingsdaten.
 - [`pages/arc2-cognitive-lab.html`](pages/arc2-cognitive-lab.html) —
   lokales ARC2-/Grid-Labor fuer JSON-Tasks, Visualisierung, Hypothesen und Primitive Checks;
@@ -326,21 +326,21 @@ Artefakt-, Notiz- und Wiederverwendungslayer.
 
 Siehe:
 
-- `docs/OPS-CORE-KNOWLEDGEOS-GITHUB-BUILD.md` —
+- [`docs/OPS-CORE-KNOWLEDGEOS-GITHUB-BUILD.md`](docs/OPS-CORE-KNOWLEDGEOS-GITHUB-BUILD.md) —
   Architekturrahmen fuer OPS Core, KnowledgeOS und Prompterator als Proof of Work.
-- `docs/GOVERNANCE-GATE.md` —
+- [`docs/GOVERNANCE-GATE.md`](docs/GOVERNANCE-GATE.md) —
   Pruef- und Freigabelayer mit Risiko-Klassen, Public-Safe-Pruefung und Command Safety Gate.
-- `docs/PROCESS-AI-USE-CASE-CATALOG.md` —
+- [`docs/PROCESS-AI-USE-CASE-CATALOG.md`](docs/PROCESS-AI-USE-CASE-CATALOG.md) —
   public-safe Use-Case-Katalog fuer Prozess-KI, Logistik, Governance und Beratungs-Intake.
-- `docs/KIBERATUNG-STYLE-USE-CASE-ONEPAGER.md` —
+- [`docs/KIBERATUNG-STYLE-USE-CASE-ONEPAGER.md`](docs/KIBERATUNG-STYLE-USE-CASE-ONEPAGER.md) —
   kiberatung.de-orientierter Onepager mit GitHub-Link, Skill-Match und Beratungsnutzen.
-- `docs/CLAUDE-CODEX-ORCHESTRATION.md` —
+- [`docs/CLAUDE-CODEX-ORCHESTRATION.md`](docs/CLAUDE-CODEX-ORCHESTRATION.md) —
   Handoff fuer Claude/Codex-Orchestrierung unter OPS Core.
-- `docs/CODEX-HANDOFF-WAREHOUSE-DRIVE-SIMULATOR.md` —
+- [`docs/CODEX-HANDOFF-WAREHOUSE-DRIVE-SIMULATOR.md`](docs/CODEX-HANDOFF-WAREHOUSE-DRIVE-SIMULATOR.md) —
   Handoff fuer einen spielbaren Warehouse Drive Simulator auf Basis abstrahierter Lager-Video-Merkmale.
-- `knowledgeos/SKILL-REGISTRY.md` —
+- [`knowledgeos/SKILL-REGISTRY.md`](knowledgeos/SKILL-REGISTRY.md) —
   wiederverwendbare Skill-Cluster, Artefaktmuster und Operator-Faehigkeiten.
-- `docs/CODING-AGENT-HANDOFF.md` —
+- [`docs/CODING-AGENT-HANDOFF.md`](docs/CODING-AGENT-HANDOFF.md) —
   sichere Uebergabevorlage fuer Codex, Claude, GitHub-Agenten und andere Coding-Assistenten.
 
 ---
