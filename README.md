@@ -49,6 +49,7 @@ Ausgaben:
 - **Masterprompt** (wiederverwendbare Arbeitsanweisung, separat anzeigbar)
 - **Executive PDF-Dossier** (ReportLab, Download)
 - **HTML-Dossier** (High-End-Layout, Browser-Preview unter `/dossier-preview`)
+- **Warehouse Drive Simulator** (Fahrtraining mit drei Pick-Zielen in `pages/warehouse-drive-simulator.html`)
 - **Virtual Warehouse Playground** (spielbare HTML-Demo unter `pages/virtual-warehouse.html`)
 - **GlowGlove Virtual Test Lab** (Wearable-Picking-Demo unter `pages/glowglove-testlab.html`)
 - **ARC2 Cognitive Lab** (lokales JSON-/Grid-Labor; lokal über `http://localhost:8787/arc2-cognitive-lab`)
@@ -307,6 +308,8 @@ Siehe:
   Schichtenmodell und Agentenlogik.
 - [`docs/PDF-HTML-CSS-DOSSIER-TEMPLATE-BRIEF.md`](docs/PDF-HTML-CSS-DOSSIER-TEMPLATE-BRIEF.md) —
   Beziehung zwischen PDF- und HTML-Pfad.
+- [`pages/warehouse-drive-simulator.html`](pages/warehouse-drive-simulator.html) —
+  Datei im Browser öffnen. Mit WASD, Pfeilen oder Touch durch den Gang fahren und die drei gelben Zielplätze der Reihe nach ansteuern. Leertaste oder Pick stoppt das Fahrzeug und bestätigt die Position. R startet neu. Die Demo nutzt ausschließlich erfundene Daten und speichert das Ereignisprotokoll nur im Tab. Keine Anbindung an Produktivsysteme.
 - [`pages/virtual-warehouse.html`](pages/virtual-warehouse.html) —
   spielbare Virtual-Warehouse-Demo fuer Prozesslogik, Lagerstatus, Governance und Decision Gates.
 - [`pages/glowglove-testlab.html`](pages/glowglove-testlab.html) —

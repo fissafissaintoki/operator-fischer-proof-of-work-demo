@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Gang 04 · Warehouse Drive Simulator</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#081119;--edge:#283945;--ink:#f2f6f7;--dim:#a4b9c9;--a:#65ddeb;--y:#ffd267;--r:#ff7880;--g:#73ebbc}
+body{margin:0;color:var(--ink);font:15px/1.45 system-ui,sans-serif;background:var(--base)}
+main{margin:auto;max-width:1450px;padding:20px clamp(12px,3vw,44px)}
+header,.line,.stats,.keys,.steps{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px}h1,h2,p{margin:0}
+h1{font-size:clamp(23px,3vw,38px);font-weight:680;letter-spacing:-.04em}
+h2{font-size:18px}small,.tag,time,.badge{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.tag{color:var(--y)}.badge{border:1px solid var(--edge);padding:5px 9px;border-radius:4px;color:var(--a)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,29%,390px);gap:18px}
+.view,aside{min-width:0;background:#101e29;border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+.scene{position:relative;background:#15222e;isolation:isolate}
+canvas{display:block;width:100%;height:clamp(410px,63vh,760px)}
+.hud{position:absolute;inset:14px 14px auto;display:flex;gap:4px;justify-content:space-between;pointer-events:none}
+.hud span{font:650 13px ui-monospace,monospace;padding:8px 11px;background:#081119ed;border-radius:5px;color:var(--y)}
+.hud span+span{color:var(--a)}
+#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#071019ed;border:1px solid #536674;border-radius:7px;color:var(--ink);padding:7px 12px;width:max-content;max-width:94%;text-align:center;font-size:14px;pointer-events:none}
+.keys{padding:12px;justify-content:center;flex-wrap:wrap;gap:6px}
+button{color:inherit;background:#20313e;border:1px solid #435866;border-bottom-width:3px;min-width:46px;min-height:44px;font:650 14px system-ui;border-radius:8px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+button:active,button.on{border-color:var(--a);background:#284e61}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+#pick{padding:0 16px;color:#0a1a1b;background:var(--y);border-color:#edb03c}
+#reset{padding:0 12px}
+section>p{text-align:center;color:var(--dim);font-size:13px;padding:0 8px 14px}
+aside>div{padding:18px;border-bottom:1px solid var(--edge)}
+#order{font-size:31px;letter-spacing:-.04em}#side{color:var(--a);font-weight:650}
+.steps{gap:7px;margin:12px 0 0}.steps span{flex:1;background:#172b38;border-top:3px solid #395262;padding:6px 3px;text-align:center;border-radius:3px;color:var(--dim);font:600 14px ui-monospace,monospace}
+.steps .active{color:var(--y);border-color:var(--y)}.steps .done{color:var(--g);border-color:var(--g)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stats b{display:block;font:600 23px/1.3 ui-monospace,monospace;letter-spacing:-.04em}
+#risk{font-size:20px}ol{list-style:none;padding:0;margin:8px 0 0}li{display:grid;grid-template-columns:68px 1fr;gap:4px 8px;font-size:13px;padding:9px 0;border-top:1px solid var(--edge)}
+time{letter-spacing:0}li b{font:600 12px ui-monospace,monospace}li span{grid-column:2;color:#cedce6}
+.RELEASE{color:var(--g)}.REVIEW{color:var(--y)}.BLOCK{color:var(--r)}
+.owner{font-size:13px;color:var(--dim);border:0}.owner strong{display:block;color:var(--ink);margin-bottom:4px}
+footer{color:var(--dim);margin-top:16px;font-size:12px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}canvas{height:clamp(340px,52svh,570px)}aside{display:grid;grid-template-columns:1fr 1fr}aside>div{padding:13px}.keys button{min-width:42px;padding:0 7px!important}}
+@media(max-width:570px){main{padding:12px 8px}.layout{gap:10px}header{margin-bottom:12px}.badge{display:none}.hud{inset:8px 8px auto}.hud span{font-size:12px;padding:6px}aside{display:block}.keys{gap:4px;padding:9px 3px}.keys button{min-width:40px;padding:0 6px!important;font-size:13px}.stats{grid-template-columns:repeat(4,1fr);gap:5px}.stats b,#risk{font-size:17px}small{font-size:10px;letter-spacing:.04em}.stats small{letter-spacing:0}.stats div{min-width:0}#order{font-size:24px}#hint{font-size:12px}section>p{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">OPS Core &nbsp; / &nbsp; Simulation 04</div><h1>Warehouse Drive Simulator</h1></div><div class="badge">Offline · Synthetische Daten</div></header>
+<div class="layout">
+<section class="view" aria-label="Fahrtraining">
+<div class="scene">
+<canvas id="lane" aria-label="Lagergang mit Fahrzeug und markierten Pickflächen. Das gelbe Feld ist das nächste Ziel."></canvas>
+<div class="hud"><span id="target"></span><span id="distance"></span></div>
+<div id="hint" role="status"></div>
+</div>
+<div class="keys" aria-label="Fahrsteuerung">
+<button data-key="left" aria-label="Links">◀</button><button data-key="up" aria-label="Vorwärts">▲</button><button data-key="down" aria-label="Bremsen oder rückwärts">▼</button><button data-key="right" aria-label="Rechts">▶</button>
+<button id="pick">Pick</button><button id="reset">Reset</button>
+</div>
+<p>WASD oder Pfeile zum Fahren · Leertaste zum Stoppen und Picken · R für Reset</p>
+</section>
+<aside aria-label="Auftrag und Kennzahlen">
+<div><small>Aktiver Auftrag &nbsp; / &nbsp; Demo 04</small><div class="line"><h2 id="order"></h2><span id="side"></span></div><div class="steps" id="steps"></div></div>
+<div class="stats">
+<div><small>Tempo km/h</small><b id="speed"></b></div><div><small>Picks</small><b id="count"></b></div>
+<div><small>Reviews</small><b id="reviews"></b></div><div><small>Risiko</small><b id="risk"></b></div>
+</div>
+<div><div class="line"><h2>Ereignisse</h2><small>Letzte sechs</small></div><ol id="log" aria-live="polite"></ol></div>
+<div class="owner"><strong>Der Mensch entscheidet. KI bleibt Werkzeug.</strong>Die Simulation bewertet Situationen im Gang. Keine Personenbewertung, keine produktive Lagersteuerung. Beim Reset wird das lokale Protokoll geleert.</div>
+</aside>
+</div>
+<footer>Alle Plätze, Waren und Aufträge sind erfunden. Die Demo arbeitet ausschließlich in diesem Tab und hat keine WMS-, ERP- oder API-Verbindung.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('lane'),ctx=canvas.getContext('2d');
+const stops=[{id:'L-02',x:-1.12,y:6},{id:'R-05',x:1.12,y:15},{id:'L-08',x:-1.12,y:24}];
+const pallets=[{x:1.62,y:9.7},{x:-1.62,y:19.5},{x:1.62,y:26.8}];
+const held=new Set(),pads=new Map();
+let car,done,reviews,contact,notice,remaining,locked;
+const fmt=x=>x.toFixed(1).replace('.',',');
+function log(kind,msg){
+  const item=document.createElement('li');
+  for(const [tag,value] of [['time',new Date().toLocaleTimeString('de-DE')],['b',kind],['span',msg]]){
+    const node=document.createElement(tag);node.textContent=value;item.append(node);
+  }
+  item.className=kind;$('log').prepend(item);
+  while($('log').children.length>6)$('log').lastElementChild.remove();
+  notice=msg;remaining=1.6;
+}
+function release(){
+  held.clear();pads.clear();
+  document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('on'));
+  if(car)car.v=0;
+}
+function reset(){
+  release();car={x:0,y:0,v:0};done=reviews=remaining=0;contact='';locked=false;
+  $('log').replaceChildren();$('steps').replaceChildren();
+  for(const t of stops){const n=document.createElement('span');n.textContent=t.id;$('steps').append(n)}
+  log('RELEASE','Trainingsfahrt gestartet');remaining=0;update();
+}
+function inside(t){return Math.abs(t.x-car.x)<=.56 && Math.abs(t.y-car.y)<=1.05}
+function pick(){
+  if(done===stops.length)return;
+  car.v=0;locked=true;
+  const t=stops[done];
+  if(inside(t)&&!contact){done++;log('RELEASE','Pick '+t.id+' bestätigt')}
+  else{reviews++;log('REVIEW',contact?'Erst Hindernis verlassen':'Außerhalb der Zielzone '+t.id)}
+  update();
+}
+function hit(x,y){
+  if(Math.abs(x)>1.76)return 'Regal';
+  if(y<-.6||y>29.7)return 'Gangende';
+  if(pallets.some(p=>Math.abs(p.x-x)<.99 && Math.abs(p.y-y)<1.36))return 'Palette';
+  return '';
+}
+function move(dt){
+  remaining=Math.max(0,remaining-dt);
+  if(done===stops.length)return;
+  const down=k=>held.has(k)||[...pads.values()].includes(k);
+  let forward=Number(down('up'))-Number(down('down'));
+  let steer=Number(down('right'))-Number(down('left'));
+  if(!forward&&!steer)locked=false;
+  if(locked)return;
+  const desired=forward>0?3.2:forward<0?-2:0;
+  const rate=forward&&car.v*forward>=0?3.8:7;
+  car.v+=Math.max(-rate*dt,Math.min(rate*dt,desired-car.v));
+  const x=car.x+steer*1.65*dt,y=car.y+car.v*dt;
+  const block=hit(x,y);
+  if(block){
+    if(contact!==block){reviews++;log('BLOCK',block+' erreicht. Zurücksetzen oder ausweichen.')}
+    car.v=0;contact=block;locked=true;
+  }else{
+    if(steer||Math.abs(y-car.y)>.0001)contact='';
+    car.x=x;car.y=y;
+  }
+}
+function update(){
+  const target=stops[done],dy=target?target.y-car.y:0;
+  const side=target?(target.x<0?'Links':'Rechts'):'';
+  const warning=contact?'BLOCK':remaining>0 && $('log').firstElementChild?.className==='REVIEW'?'REVIEW':'RELEASE';
+  $('speed').textContent=fmt(Math.abs(car.v)*3.6);
+  $('risk').textContent=contact?'Stopp':warning==='REVIEW'?'Prüfen':'Niedrig';$('risk').className=warning;
+  $('count').textContent=done+' / 3';$('reviews').textContent=reviews;
+  $('order').textContent=target?'Platz '+target.id:'Abgeschlossen';
+  $('side').textContent=side;
+  $('target').textContent=target?target.id+' · '+side:'3 / 3 bestätigt';
+  $('distance').textContent=target?(dy< -1.05?'Rückwärts ':'')+fmt(Math.abs(dy))+' m':'Fahrt beendet';
+  $('hint').textContent=!target?'Alle Picks bestätigt · R für eine neue Fahrt':
+    contact?contact+' · Lösen und ausweichen':remaining>0?notice:
+    inside(target)?'Im Ziel · Leertaste oder Pick':Math.abs(dy)<=1.05?
+    (car.x<target.x?'Nach rechts versetzen →':'← Nach links versetzen'):
+    dy<0?'Zum gelben Feld zurückfahren':'Zum gelben Feld fahren';
+  [...$('steps').children].forEach((el,i)=>el.className=i<done?'done':i===done?'active':'');
+}
+
+// Camera follows the truck along the aisle. Dimensions are synthetic metres.
+let w,h,unit,horizon;
+function project(x,y,z=0){
+  const k=6/(6+y-car.y);
+  return [w/2+(x-car.x*.62)*unit*k,horizon+h*.64*k-z*unit*k*.81];
+}
+function poly(points,fill,line=null){
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+  if(line){ctx.strokeStyle=line;ctx.lineWidth=1;ctx.stroke()}
+}
+function floor(x,y,width,length,fill,line){
+  poly([project(x-width/2,y-length/2),project(x+width/2,y-length/2),
+        project(x+width/2,y+length/2),project(x-width/2,y+length/2)],fill,line);
+}
+function box(x,y,z,dx,dy,dz,front,side,top){
+  const left=x-dx/2,right=x+dx/2,near=y-dy/2,far=y+dy/2;
+  const point=(a,b,c)=>project(a,b,c);
+  const a=point(left,near,z),b=point(right,near,z),c=point(right,near,z+dz),d=point(left,near,z+dz);
+  const e=point(left,far,z+dz),f=point(right,far,z+dz);
+  if(x>car.x*.62)poly([a,d,e,point(left,far,z)],side);
+  else poly([b,c,f,point(right,far,z)],side);
+  poly([a,b,c,d],front);
+  poly([d,c,f,e],top);
+}
+function cargo(x,y,z,tone){
+  const warm=tone%3!==1;
+  box(x,y,z,.95,1.08,.82,warm?'#b98959':'#a07551',warm?'#835b38':'#765235','#d8b484');
+  box(x,y,z+.822,.13,1.07,.008,'#d7c09d','#c3ab84','#f2d5a5');
+  box(x,y-.545,z+.41,.26,.01,.17,'#e1d8bd','#e7d6b7','#fff2c9');
+}
+function rack(side,i){
+  const x=side*2.88,y=i*3+1.5;
+  for(let level=0;level<4;level++){
+    const z=level*1.35;
+    box(x,y,z,1.15,3,.14,'#bd551b','#ef802d','#ffae52');
+    for(let n=1;n>=0;n--){
+      if((i*3+n+level*5+side+8)%8===0)continue;
+      cargo(x,y+(n?.67:-.67),z+.14,i+level+n);
+    }
+  }
+  box(side*2.34,y-1.42,0,.13,.15,5.6,'#337bd5','#12519d','#84beff');
+  box(side*2.34,y-1.42,0,.2,.22,.47,'#e69b21','#ad6118','#ffd568');
+}
+function truck(){
+  const {x,y}=car;
+  floor(x,y,1.14,1.9,'#06131da8');
+  for(const s of [-1,1]){
+    box(x+.37*s,y-.12,.06,.22,1.13,.26,'#10151a','#080d14','#2a3743');
+    box(x+.26*s,y+.65,.08,.105,.76,.065,'#435364','#697785','#bbc8cf');
+  }
+  box(x,y-.2,.18,.88,1.02,.52,'#d8901c','#af6614','#ffcb51');
+  box(x,y+.21,.38,.84,.19,.68,'#1d303e','#09141f','#476070');
+  box(x,y-.36,.68,.55,.42,.1,'#243545','#07101a','#354b5b');
+  box(x,y-.76,.31,.52,.06,.12,'#233645','#1a2636','#f4be49');
+  for(const s of [-1,1]){
+    box(x+.32*s,y+.16,.7,.08,.12,.77,'#263744','#1a2b3c','#728798');
+    box(x+.315*s,y-.728,.5,.136,.035,.086,'#ff6166','#932c36','#ff9687');
+  }
+  box(x,y+.16,1.4,.74,.15,.08,'#526776','#192936','#829aab');
+}
+function draw(){
+  const bg=ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,'#1c2c39');bg.addColorStop(.3,'#71919f');bg.addColorStop(1,'#334552');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  const y=car.y;
+  for(let i=11;i>=0;i--){
+    if(i*3+3<=y-2.5)break;
+    floor(0,i*3+1.5,4.68,3,i%2?'#546773':'#51646f','#425460');
+  }
+  if(y<3)floor(0,-1.45,4.68,2.9,'#51646f');
+  for(const side of [-1,1]){
+    floor(1.95*side,(31+y-2.5)/2,.05,33.5-y,'#f3c954');
+    for(let i=30;i>y-2;i-=1.4)floor(.055*side,i,.024,.6,'#94a9b5');
+    for(let i=30;i>y-2;i-=3){
+      const x=side*1.1;
+      box(x,i,5.4,.16,2.1,.06,'#d8f6ff','#c7f7ff','#f4ffff');
+    }
+  }
+  box(0,31.25,0,7,.27,6.6,'#445868','#283e50','#324855');
+  box(0,31.02,.1,3.8,.12,3.65,'#304554','#43586b','#728799');
+  for(let i=0;i<9;i++)box(0,30.94,i*.38+.21,3.7,.06,.025,'#73868d','#60727e','#849599');
+  const end=project(0,30.9,1.5);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffcf64';
+  ctx.font='800 '+Math.max(14,unit*6/(36-y)*1.15)+'px system-ui';ctx.fillText('04',...end);
+  for(let i=0;i<stops.length;i++){
+    const t=stops[i];if(t.y<y-2.3)continue;
+    const c=i<done?'#67edb1':i===done?'#ffcd49':'#7cbbd2';
+    floor(t.x,t.y,1.15,2.12,c+'36',c);
+    for(const dir of [-1,1])floor(t.x,t.y+dir,1.15,.075,c);
+    const pos=project(t.x,t.y);
+    ctx.font='800 '+Math.max(11,unit*.23*6/(6+t.y-y))+'px ui-monospace,monospace';
+    ctx.fillStyle=c;ctx.fillText(i<done?'✓':t.id,...pos);
+  }
+  for(const p of pallets){
+    if(p.y<y-2.5)continue;
+    box(p.x,p.y,.03,1.12,1.28,.2,'#ac8154','#805331','#ccaa78');
+    cargo(p.x,p.y,.23,0);
+    box(p.x,p.y-.56,.6,.51,.025,.13,'#fe8046','#b14422','#ff9c6a');
+  }
+  for(let i=9;i>=0;i--){
+    if(i*3<y-3.25)continue;
+    rack(-1,i);rack(1,i);
+  }
+  ctx.save();ctx.shadowBlur=14;ctx.shadowColor='#ff2222';
+  floor(car.x,y+1.43,1.37,.085,'#ff5657');
+  for(const s of [-1,1])floor(car.x+s*.67,y+1.31,.04,.3,'#ff5657');
+  ctx.restore();truck();
+  const t=stops[done];
+  if(t && t.y>y+.8){
+    const [x0,y0]=project(t.x,t.y,1.1);
+    const x=Math.max(42,Math.min(w-42,x0)),top=Math.max(60,y0);
+    ctx.fillStyle='#ffd267';ctx.fillRect(x-31,top-12,62,24);
+    ctx.fillStyle='#101722';ctx.font='800 14px ui-monospace,monospace';ctx.fillText(t.id,x,top);
+    poly([[x-6,top+12],[x+6,top+12],[x,top+19]],'#ffd267');
+  }
+}
+function resize(){
+  w=canvas.clientWidth;h=canvas.clientHeight;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  unit=Math.min(w/6.2,h/4.55);horizon=h*.12;
+  ctx.setTransform(dpr,0,0,dpr,0,0);draw();
+}
+const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',
+            KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
+  if(keys[e.code]){e.preventDefault();held.add(keys[e.code])}
+  if(e.code==='Space'||e.code==='KeyR'){
+    e.preventDefault();if(!e.repeat)(e.code==='Space'?pick:reset)();
+  }
+});
+window.addEventListener('keyup',e=>held.delete(keys[e.code]));
+window.addEventListener('blur',release);
+document.addEventListener('visibilitychange',release);
+for(const button of document.querySelectorAll('[data-key]')){
+  button.addEventListener('pointerdown',e=>{
+    e.preventDefault();button.setPointerCapture(e.pointerId);
+    pads.set(e.pointerId,button.dataset.key);button.classList.add('on');
+  });
+  const end=e=>{pads.delete(e.pointerId);button.classList.remove('on')};
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,end);
+}
+$('pick').addEventListener('click',pick);$('reset').addEventListener('click',reset);
+window.addEventListener('resize',resize);
+let last=0;
+function frame(now){
+  const seconds=Math.min(.06,(now-last)/1000);last=now;
+  move(seconds);update();draw();requestAnimationFrame(frame);
+}
+reset();resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
